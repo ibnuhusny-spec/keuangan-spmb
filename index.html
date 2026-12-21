@@ -12,6 +12,7 @@
   <title>Keuangan SPMB - SDIT Qurratu A'yun Al-Islami Maros (T/A 2027-2028)</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="vendor/xlsx.bundle.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     @media print {
       @page {
@@ -76,7 +77,12 @@
         <img id="header-logo" src="logo.png" alt="Logo Sekolah" class="w-10 h-10 sm:w-12 sm:h-12 rounded-lg bg-white p-1 object-contain shrink-0" />
         <div class="min-w-0">
           <h1 class="text-base sm:text-lg md:text-xl font-bold tracking-tight truncate">Keuangan SPMB 2027–2028</h1>
-          <p class="text-[11px] sm:text-xs text-emerald-100 truncate">SDIT Qurratu A'yun Al-Islami Maros • SD</p>
+          <div class="flex items-center gap-2">
+            <p class="text-[11px] sm:text-xs text-emerald-100 truncate">SDIT Qurratu A'yun Al-Islami Maros • SD</p>
+            <button onclick="openModalCloud()" id="cloud-status-badge" class="hidden sm:inline-flex items-center gap-1 text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-900/70 text-emerald-100 border border-emerald-600 hover:bg-emerald-700 transition shrink-0" title="Pengaturan Sinkronisasi Supabase">
+              ☁️ Cloud: Belum Diatur
+            </button>
+          </div>
         </div>
       </div>
 
@@ -112,6 +118,9 @@
           ⬆ Restore
           <input type="file" id="import-file" accept=".json" onchange="importData(event)" class="hidden" />
         </label>
+        <button onclick="openModalCloud()" class="bg-indigo-600 hover:bg-indigo-500 border border-indigo-400 text-white font-bold text-xs px-3 py-2 rounded-lg shadow transition" title="Sinkronisasi Otomatis ke Supabase">
+          ☁️ Cloud Sync
+        </button>
         <button onclick="resetSemuaDataLatihan()" class="bg-rose-700 hover:bg-rose-600 border border-rose-500 text-white text-xs font-medium px-3 py-2 rounded-lg transition" title="Kosongkan seluruh data latihan">
           🗑️ Reset Data
         </button>
@@ -143,6 +152,9 @@
         </label>
         <button id="btn-folder-db-mobile" onclick="bukaFolderDB(); toggleMobileMenu(false)" class="bg-emerald-700 hover:bg-emerald-600 text-white px-3 py-2.5 rounded-lg text-left">
           📂 Folder DB
+        </button>
+        <button onclick="openModalCloud(); toggleMobileMenu(false)" class="col-span-2 bg-indigo-600 hover:bg-indigo-500 text-white px-3 py-2.5 rounded-lg text-center">
+          ☁️ Sinkron Cloud (Supabase) — <span id="cloud-status-mobile">Belum Diatur</span>
         </button>
         <button onclick="resetSemuaDataLatihan(); toggleMobileMenu(false)" class="col-span-2 bg-rose-700 hover:bg-rose-600 text-white px-3 py-2.5 rounded-lg text-center">
           🗑️ Reset Seluruh Data
@@ -681,6 +693,68 @@
     </div>
   </div>
 
+  <!-- MODAL PENGATURAN SINKRONISASI CLOUD (SUPABASE) -->
+  <div id="modal-cloud" class="fixed inset-0 bg-black/50 hidden items-center justify-center z-50 p-2 sm:p-4 no-print">
+    <div class="bg-white rounded-xl sm:rounded-2xl max-w-xl w-full max-h-[94vh] overflow-y-auto shadow-xl">
+      <div class="px-4 sm:px-6 py-3.5 sm:py-4 bg-indigo-700 text-white flex justify-between items-center rounded-t-xl sm:rounded-t-2xl sticky top-0 z-10">
+        <div>
+          <h2 class="font-bold text-base sm:text-lg">☁️ Sinkronisasi Otomatis (Supabase)</h2>
+          <p class="text-xs text-indigo-100">Sinkronkan data Laptop & HP secara real-time</p>
+        </div>
+        <button onclick="closeModalCloud()" class="text-white/80 hover:text-white text-2xl font-bold px-2">&times;</button>
+      </div>
+
+      <div class="p-4 sm:p-6 space-y-4">
+        <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 flex items-center justify-between gap-2">
+          <span class="text-xs font-semibold text-slate-600">Status Koneksi:</span>
+          <span id="cloud-modal-status" class="text-xs font-bold px-2.5 py-1 rounded-full bg-slate-200 text-slate-700">Belum Diatur</span>
+        </div>
+
+        <form onsubmit="simpanKonfigCloud(event)" class="space-y-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Supabase Project URL *</label>
+            <input type="url" id="cloud-url" required placeholder="https://xxxxxxxxxxxx.supabase.co" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm font-mono" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Supabase Anon Key (Public) *</label>
+            <textarea id="cloud-key" rows="2" required placeholder="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..." class="w-full border border-slate-300 rounded-lg px-3 py-2 text-xs font-mono"></textarea>
+          </div>
+          <div class="flex flex-wrap gap-2 pt-1">
+            <button type="submit" class="flex-1 bg-indigo-700 hover:bg-indigo-800 text-white font-bold text-sm px-4 py-2.5 rounded-lg shadow">
+              💾 Simpan & Hubungkan
+            </button>
+            <button type="button" onclick="putuskanCloud()" class="bg-rose-100 hover:bg-rose-200 text-rose-700 font-semibold text-xs px-3 py-2.5 rounded-lg">
+              Putuskan
+            </button>
+          </div>
+        </form>
+
+        <div class="border-t border-slate-200 pt-3 grid grid-cols-1 sm:grid-cols-2 gap-2">
+          <button type="button" onclick="tarikManualDariCloud()" class="bg-emerald-700 hover:bg-emerald-800 text-white font-semibold text-xs px-3 py-2.5 rounded-lg">
+            🔄 Tarik Data dari Cloud
+          </button>
+          <button type="button" onclick="kirimManualKeCloud()" class="bg-amber-500 hover:bg-amber-400 text-slate-900 font-bold text-xs px-3 py-2.5 rounded-lg">
+            ⬆️ Kirim Data Lokal ke Cloud
+          </button>
+        </div>
+
+        <div class="bg-indigo-50 border border-indigo-200 rounded-xl p-3.5 space-y-2 text-xs text-indigo-950">
+          <div class="flex items-center justify-between gap-2">
+            <span class="font-bold">Panduan Cepat Setup Tabel Supabase:</span>
+            <button type="button" onclick="salinSqlSupabase()" class="bg-indigo-700 hover:bg-indigo-800 text-white font-semibold px-2.5 py-1 rounded-md text-[11px]">
+              📋 Salin SQL
+            </button>
+          </div>
+          <p class="text-indigo-900 leading-relaxed">
+            1. Buka Project Anda di <strong>supabase.com</strong> → menu <strong>SQL Editor</strong>.<br/>
+            2. Klik <strong>Salin SQL</strong> di atas, tempel di SQL Editor, lalu klik <strong>Run</strong>.<br/>
+            3. Masuk ke <strong>Project Settings → API</strong>, lalu salin <strong>Project URL</strong> & <strong>anon public key</strong> ke kolom di atas (lakukan di Laptop & HP).
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- AREA CETAK NOTA / SURAT RESMI (HANYA MUNCUL SAAT PRINT) -->
   <div id="print-area" class="hidden"></div>
 
@@ -745,9 +819,48 @@
 
     const STORAGE_KEY = "spmb_sdit_qurratu_ayun_2027_v4";
     const LOGO_KEY = "spmb_sdit_qurratu_ayun_logo_data";
+    const CLOUD_CFG_KEY = "spmb_sdit_supabase_cfg_v1";
+    const DEVICE_ID = localStorage.getItem("spmb_device_id") || (() => {
+      const id = "DEV-" + Math.random().toString(36).slice(2, 10);
+      localStorage.setItem("spmb_device_id", id);
+      return id;
+    })();
 
-    let appData = { siswa: [], pengeluaran: [], logoData: null, tarif: { ...DEFAULT_TARIF } };
+    let appData = { siswa: [], pengeluaran: [], logoData: null, tarif: { ...DEFAULT_TARIF }, updatedAt: null };
     let activeSiswaId = null;
+    let supabaseClient = null;
+    let supabaseChannel = null;
+
+    function getCloudConfig() {
+      try {
+        return JSON.parse(localStorage.getItem(CLOUD_CFG_KEY)) || null;
+      } catch {
+        return null;
+      }
+    }
+
+    function setCloudStatus(text, state = "idle") {
+      const badge = document.getElementById("cloud-status-badge");
+      const mob = document.getElementById("cloud-status-mobile");
+      const modalBadge = document.getElementById("cloud-modal-status");
+      if (badge) {
+        badge.innerText = `☁️ ${text}`;
+        badge.className = state === "ok"
+          ? "hidden sm:inline-flex items-center gap-1 text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-600 text-white border border-emerald-400 hover:bg-emerald-500 transition shrink-0"
+          : state === "err"
+            ? "hidden sm:inline-flex items-center gap-1 text-[11px] font-semibold px-2 py-0.5 rounded-full bg-rose-700 text-white border border-rose-400 hover:bg-rose-600 transition shrink-0"
+            : "hidden sm:inline-flex items-center gap-1 text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-900/70 text-emerald-100 border border-emerald-600 hover:bg-emerald-700 transition shrink-0";
+      }
+      if (mob) mob.innerText = text;
+      if (modalBadge) {
+        modalBadge.innerText = text;
+        modalBadge.className = state === "ok"
+          ? "text-xs font-bold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800"
+          : state === "err"
+            ? "text-xs font-bold px-2.5 py-1 rounded-full bg-rose-100 text-rose-800"
+            : "text-xs font-bold px-2.5 py-1 rounded-full bg-slate-200 text-slate-700";
+      }
+    }
 
     // INISIALISASI DATABASE DESKTOP (ELECTRON) ATAU BROWSER
     async function initDesktopOrWebDB() {
@@ -757,21 +870,32 @@
           siswa: loaded.siswa || [],
           pengeluaran: loaded.pengeluaran || [],
           logoData: loaded.logoData || null,
-          tarif: { ...DEFAULT_TARIF, ...(loaded.tarif || {}) }
+          tarif: { ...DEFAULT_TARIF, ...(loaded.tarif || {}) },
+          updatedAt: loaded.updatedAt || null
         };
       } else {
         const rawSaved = JSON.parse(localStorage.getItem(STORAGE_KEY));
         appData = Array.isArray(rawSaved)
-          ? { siswa: rawSaved, pengeluaran: [], logoData: localStorage.getItem(LOGO_KEY) || null, tarif: { ...DEFAULT_TARIF } }
+          ? { siswa: rawSaved, pengeluaran: [], logoData: localStorage.getItem(LOGO_KEY) || null, tarif: { ...DEFAULT_TARIF }, updatedAt: null }
           : {
               siswa: (rawSaved && rawSaved.siswa) || [],
               pengeluaran: (rawSaved && rawSaved.pengeluaran) || [],
               logoData: (rawSaved && rawSaved.logoData) || localStorage.getItem(LOGO_KEY) || null,
-              tarif: { ...DEFAULT_TARIF, ...((rawSaved && rawSaved.tarif) || {}) }
+              tarif: { ...DEFAULT_TARIF, ...((rawSaved && rawSaved.tarif) || {}) },
+              updatedAt: (rawSaved && rawSaved.updatedAt) || null
             };
       }
       applyLogoToHeader();
       renderAll();
+      initSupabaseSync();
+    }
+
+    async function saveLocalOnly() {
+      if (window.desktopDB) {
+        await window.desktopDB.save(appData);
+      } else {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
+      }
     }
 
     // PENGELOLAAN LOGO SEKOLAH
@@ -798,12 +922,192 @@
     }
 
     async function saveDB() {
-      if (window.desktopDB) {
-        await window.desktopDB.save(appData);
-      } else {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
-      }
+      appData.updatedAt = new Date().toISOString();
+      await saveLocalOnly();
       renderAll();
+      if (supabaseClient) {
+        pushToSupabase(true);
+      }
+    }
+
+    async function initSupabaseSync() {
+      const cfg = getCloudConfig();
+      if (!cfg || !cfg.url || !cfg.key) {
+        setCloudStatus("Belum Diatur", "idle");
+        return;
+      }
+      if (!window.supabase || typeof window.supabase.createClient !== "function") {
+        setCloudStatus("SDK Offline", "err");
+        return;
+      }
+      try {
+        supabaseClient = window.supabase.createClient(cfg.url.trim(), cfg.key.trim());
+        setCloudStatus("Menghubungkan...", "idle");
+        await syncOnStartup();
+        subscribeSupabaseRealtime();
+      } catch (e) {
+        setCloudStatus("Gagal Koneksi", "err");
+      }
+    }
+
+    async function syncOnStartup() {
+      if (!supabaseClient) return;
+      const { data, error } = await supabaseClient
+        .from("spmb_data")
+        .select("data, updated_at")
+        .eq("id", "main")
+        .maybeSingle();
+
+      if (error) {
+        setCloudStatus("Error Tabel/Key", "err");
+        return;
+      }
+
+      const localHasData = (appData.siswa && appData.siswa.length > 0) || (appData.pengeluaran && appData.pengeluaran.length > 0);
+
+      if (!data) {
+        if (localHasData) {
+          await pushToSupabase(true);
+        } else {
+          setCloudStatus("Tersinkron (Kosong)", "ok");
+        }
+        return;
+      }
+
+      const cloudTime = data.updated_at ? new Date(data.updated_at).getTime() : 0;
+      const localTime = appData.updatedAt ? new Date(appData.updatedAt).getTime() : 0;
+
+      if (!localHasData || cloudTime > localTime) {
+        await applyCloudPayload(data.data, data.updated_at);
+        setCloudStatus("Tersinkron", "ok");
+      } else if (localTime > cloudTime) {
+        await pushToSupabase(true);
+      } else {
+        setCloudStatus("Tersinkron", "ok");
+      }
+    }
+
+    async function applyCloudPayload(cloudObj, updatedAt) {
+      if (!cloudObj) return;
+      appData = {
+        siswa: cloudObj.siswa || [],
+        pengeluaran: cloudObj.pengeluaran || [],
+        logoData: cloudObj.logoData || appData.logoData || null,
+        tarif: { ...DEFAULT_TARIF, ...(cloudObj.tarif || {}) },
+        updatedAt: updatedAt || cloudObj.updatedAt || new Date().toISOString()
+      };
+      await saveLocalOnly();
+      applyLogoToHeader();
+      renderAll();
+      if (activeSiswaId) renderDetailBayar();
+    }
+
+    async function pushToSupabase(silent = false) {
+      if (!supabaseClient) return;
+      setCloudStatus("Menyinkronkan...", "idle");
+      const nowIso = appData.updatedAt || new Date().toISOString();
+      const { error } = await supabaseClient
+        .from("spmb_data")
+        .upsert({
+          id: "main",
+          data: appData,
+          updated_at: nowIso,
+          updated_by: DEVICE_ID
+        }, { onConflict: "id" });
+
+      if (error) {
+        setCloudStatus("Gagal Sync (Lokal Aman)", "err");
+        if (!silent) showNotif("Gagal mengirim data ke Supabase: " + error.message, "error");
+      } else {
+        setCloudStatus("Tersinkron", "ok");
+        if (!silent) showNotif("Data berhasil dikirim ke Supabase Cloud!");
+      }
+    }
+
+    function subscribeSupabaseRealtime() {
+      if (!supabaseClient) return;
+      if (supabaseChannel) {
+        supabaseClient.removeChannel(supabaseChannel);
+      }
+      supabaseChannel = supabaseClient
+        .channel("spmb-realtime-sync")
+        .on("postgres_changes", { event: "*", schema: "public", table: "spmb_data", filter: "id=eq.main" }, async (payload) => {
+          const row = payload.new;
+          if (!row || !row.data || row.updated_by === DEVICE_ID) return;
+          await applyCloudPayload(row.data, row.updated_at);
+          setCloudStatus("Tersinkron", "ok");
+          showNotif("Data diperbarui otomatis dari perangkat lain!");
+        })
+        .subscribe();
+    }
+
+    function openModalCloud() {
+      const cfg = getCloudConfig();
+      document.getElementById("cloud-url").value = (cfg && cfg.url) || "";
+      document.getElementById("cloud-key").value = (cfg && cfg.key) || "";
+      document.getElementById("modal-cloud").classList.remove("hidden");
+      document.getElementById("modal-cloud").classList.add("flex");
+    }
+
+    function closeModalCloud() {
+      document.getElementById("modal-cloud").classList.add("hidden");
+      document.getElementById("modal-cloud").classList.remove("flex");
+    }
+
+    async function simpanKonfigCloud(e) {
+      e.preventDefault();
+      const url = document.getElementById("cloud-url").value.trim();
+      const key = document.getElementById("cloud-key").value.trim();
+      localStorage.setItem(CLOUD_CFG_KEY, JSON.stringify({ url, key }));
+      await initSupabaseSync();
+      showNotif("Konfigurasi Supabase disimpan & dihubungkan!");
+    }
+
+    function putuskanCloud() {
+      localStorage.removeItem(CLOUD_CFG_KEY);
+      if (supabaseClient && supabaseChannel) {
+        supabaseClient.removeChannel(supabaseChannel);
+      }
+      supabaseClient = null;
+      supabaseChannel = null;
+      document.getElementById("cloud-url").value = "";
+      document.getElementById("cloud-key").value = "";
+      setCloudStatus("Belum Diatur", "idle");
+      showNotif("Koneksi Cloud Supabase diputuskan. Data lokal tetap aman.");
+    }
+
+    async function tarikManualDariCloud() {
+      if (!supabaseClient) { showNotif("Hubungkan Supabase terlebih dahulu.", "error"); return; }
+      const { data, error } = await supabaseClient.from("spmb_data").select("data, updated_at").eq("id", "main").maybeSingle();
+      if (error || !data) { showNotif("Belum ada data di Cloud atau gagal membaca.", "error"); return; }
+      await applyCloudPayload(data.data, data.updated_at);
+      setCloudStatus("Tersinkron", "ok");
+      showNotif("Data terbaru berhasil ditarik dari Cloud!");
+    }
+
+    async function kirimManualKeCloud() {
+      if (!supabaseClient) { showNotif("Hubungkan Supabase terlebih dahulu.", "error"); return; }
+      appData.updatedAt = new Date().toISOString();
+      await saveLocalOnly();
+      await pushToSupabase(false);
+    }
+
+    function salinSqlSupabase() {
+      const sql = `CREATE TABLE IF NOT EXISTS public.spmb_data (
+  id TEXT PRIMARY KEY,
+  data JSONB NOT NULL,
+  updated_at TIMESTAMPTZ DEFAULT NOW(),
+  updated_by TEXT
+);
+ALTER TABLE public.spmb_data ENABLE ROW LEVEL SECURITY;
+CREATE POLICY "Allow public access spmb_data" ON public.spmb_data
+  FOR ALL USING (true) WITH CHECK (true);
+ALTER PUBLICATION supabase_realtime ADD TABLE public.spmb_data;`;
+      navigator.clipboard.writeText(sql).then(() => {
+        showNotif("SQL Setup berhasil disalin! Silakan tempel di SQL Editor Supabase.");
+      }).catch(() => {
+        showNotif("Gagal menyalin otomatis. Silakan salin manual.", "error");
+      });
     }
 
     function bukaFolderDB() {
