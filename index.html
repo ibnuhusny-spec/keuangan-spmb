@@ -946,7 +946,9 @@
         await syncOnStartup();
         subscribeSupabaseRealtime();
       } catch (e) {
-        setCloudStatus("Gagal Koneksi", "err");
+        const errMsg = (e && e.message) ? e.message : "Gagal Koneksi";
+        setCloudStatus("Error: " + errMsg, "err");
+        showNotif("Koneksi Supabase gagal: " + errMsg, "error");
       }
     }
 
@@ -959,7 +961,9 @@
         .maybeSingle();
 
       if (error) {
-        setCloudStatus("Error Tabel/Key", "err");
+        const errMsg = error.message || error.details || "Gagal akses Supabase";
+        setCloudStatus("Error: " + errMsg, "err");
+        showNotif("Supabase Error: " + errMsg, "error");
         return;
       }
 
