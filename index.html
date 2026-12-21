@@ -1103,9 +1103,12 @@
   updated_at TIMESTAMPTZ DEFAULT NOW(),
   updated_by TEXT
 );
+GRANT USAGE ON SCHEMA public TO anon, authenticated;
+GRANT ALL ON TABLE public.spmb_data TO anon, authenticated;
 ALTER TABLE public.spmb_data ENABLE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS "Allow public access spmb_data" ON public.spmb_data;
 CREATE POLICY "Allow public access spmb_data" ON public.spmb_data
-  FOR ALL USING (true) WITH CHECK (true);
+  FOR ALL TO anon, authenticated USING (true) WITH CHECK (true);
 ALTER PUBLICATION supabase_realtime ADD TABLE public.spmb_data;`;
       navigator.clipboard.writeText(sql).then(() => {
         showNotif("SQL Setup berhasil disalin! Silakan tempel di SQL Editor Supabase.");
