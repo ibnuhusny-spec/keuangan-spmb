@@ -1,0 +1,24 @@
+{
+  "name": "Keuangan SPMB SDIT Qurratu A'yun",
+  "short_name": "SPMB SDIT",
+  "description": "Aplikasi Keuangan SPMB SDIT Qurratu A'yun Al-Islami Maros (T/A 2027-2028)",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#f1f5f9",
+  "theme_color": "#065f46",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "./logo.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./logo.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
