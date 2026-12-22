@@ -978,10 +978,13 @@
         return;
       }
 
+      const cloudHasData = data.data && ((data.data.siswa && data.data.siswa.length > 0) || (data.data.pengeluaran && data.data.pengeluaran.length > 0));
       const cloudTime = data.updated_at ? new Date(data.updated_at).getTime() : 0;
       const localTime = appData.updatedAt ? new Date(appData.updatedAt).getTime() : 0;
 
-      if (!localHasData || cloudTime > localTime) {
+      if (localHasData && !cloudHasData) {
+        await pushToSupabase(true);
+      } else if (!localHasData || (cloudHasData && cloudTime > localTime)) {
         await applyCloudPayload(data.data, data.updated_at);
         setCloudStatus("Tersinkron", "ok");
       } else if (localTime > cloudTime) {
