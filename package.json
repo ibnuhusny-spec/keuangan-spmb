@@ -13,7 +13,7 @@
   },
   "build": {
     "appId": "id.sch.qurratuayun.spmb",
-    "productName": "Keuangan SPMB SDIT Qurratu Ayun",
+    "productName": "SPMB Finance QA",
     "win": {
       "target": "nsis",
       "icon": "logo.ico"

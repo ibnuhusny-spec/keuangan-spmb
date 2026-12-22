@@ -1,6 +1,6 @@
 {
-  "name": "Keuangan SPMB SDIT Qurratu A'yun",
-  "short_name": "SPMB SDIT",
+  "name": "SPMB Finance QA - SDIT Qurratu A'yun",
+  "short_name": "SPMB Finance QA",
   "description": "Aplikasi Keuangan SPMB SDIT Qurratu A'yun Al-Islami Maros (T/A 2027-2028)",
   "start_url": "./index.html",
   "display": "standalone",

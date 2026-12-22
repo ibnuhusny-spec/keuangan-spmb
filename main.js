@@ -25,7 +25,7 @@ function createWindow() {
   const win = new BrowserWindow({
     width: 1280,
     height: 820,
-    title: "Keuangan SPMB - SDIT Qurratu A'yun Al-Islami Maros",
+    title: "SPMB Finance QA - SDIT Qurratu A'yun Al-Islami Maros",
     icon: path.join(__dirname, "logo.ico"),
     autoHideMenuBar: true,
     webPreferences: {
