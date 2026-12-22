@@ -70,6 +70,152 @@
 </head>
 <body class="bg-slate-100 text-slate-800 font-sans antialiased">
 
+  <!-- GERBANG LOGIN KETAT (AUTH GATE) -->
+  <div id="auth-gate" class="fixed inset-0 z-[100] bg-gradient-to-br from-emerald-950 via-emerald-900 to-slate-900 flex items-center justify-center p-3 sm:p-4 overflow-y-auto no-print">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full overflow-hidden my-auto">
+      <div class="bg-emerald-800 text-white px-5 py-4 flex items-center gap-3">
+        <img id="auth-logo" src="logo.png" alt="Logo" class="w-11 h-11 rounded-xl bg-white p-1 object-contain shrink-0" />
+        <div class="min-w-0">
+          <h2 class="font-bold text-base sm:text-lg leading-tight">SPMB Finance QA</h2>
+          <p class="text-xs text-emerald-100 truncate">Akses Terbatas Bendahara & Panitia SPMB</p>
+        </div>
+      </div>
+
+      <!-- TAB AUTH -->
+      <div class="grid grid-cols-3 border-b border-slate-200 bg-slate-50 text-xs font-bold">
+        <button type="button" id="auth-tab-login" onclick="switchAuthTab('LOGIN')" class="py-3 px-2 bg-white text-emerald-800 border-b-2 border-emerald-700">
+          🔐 Masuk
+        </button>
+        <button type="button" id="auth-tab-register" onclick="switchAuthTab('REGISTER')" class="py-3 px-2 text-slate-500 hover:text-slate-700">
+          📝 Daftar
+        </button>
+        <button type="button" id="auth-tab-forgot" onclick="switchAuthTab('FORGOT')" class="py-3 px-2 text-slate-500 hover:text-slate-700">
+          🔑 Lupa Akun
+        </button>
+      </div>
+
+      <div class="p-5 space-y-4">
+        <div id="auth-alert" class="hidden rounded-xl p-3 text-xs font-semibold"></div>
+
+        <!-- PANEL 1: LOGIN KETAT -->
+        <form id="auth-panel-login" onsubmit="handleAuthLogin(event)" class="space-y-3.5">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Email Aktif *</label>
+            <input type="email" id="auth-login-email" required placeholder="bendahara@sekolah.sch.id" class="w-full border border-slate-300 rounded-lg px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Password *</label>
+            <input type="password" id="auth-login-password" required placeholder="Masukkan password" class="w-full border border-slate-300 rounded-lg px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600" />
+          </div>
+          <label class="flex items-start gap-2.5 bg-amber-50 border border-amber-200 rounded-xl p-3 cursor-pointer">
+            <input type="checkbox" id="auth-require-email-confirm" checked class="mt-0.5 w-4 h-4 rounded text-emerald-700" />
+            <span class="text-xs text-amber-950 leading-snug">
+              <strong>Wajib Konfirmasi Email saat Login:</strong> Kirim kode OTP / link konfirmasi ke email aktif setiap kali masuk.
+            </span>
+          </label>
+          <button type="submit" id="btn-auth-login" class="w-full bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-sm py-2.5 rounded-xl shadow transition">
+            🔐 Masuk Sekarang
+          </button>
+        </form>
+
+        <!-- PANEL 2: DAFTAR AKUN BARU (WAJIB EMAIL AKTIF & KONFIRMASI) -->
+        <form id="auth-panel-register" onsubmit="handleAuthRegister(event)" class="hidden space-y-3.5">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Username / Nama Lengkap *</label>
+            <input type="text" id="auth-reg-username" required placeholder="Contoh: Ustadzah Fatimah" class="w-full border border-slate-300 rounded-lg px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Email Aktif *</label>
+            <input type="email" id="auth-reg-email" required placeholder="email.aktif@gmail.com" class="w-full border border-slate-300 rounded-lg px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Password (min. 6 karakter) *</label>
+            <input type="password" id="auth-reg-password" minlength="6" required placeholder="Minimal 6 karakter" class="w-full border border-slate-300 rounded-lg px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600" />
+          </div>
+          <p class="text-[11px] text-slate-500 leading-relaxed">
+            Sistem akan mengirim link/kode konfirmasi ke email Anda. Akun tidak dapat digunakan sebelum email dikonfirmasi.
+          </p>
+          <button type="submit" id="btn-auth-register" class="w-full bg-indigo-700 hover:bg-indigo-800 text-white font-bold text-sm py-2.5 rounded-xl shadow transition">
+            📝 Daftar & Kirim Konfirmasi Email
+          </button>
+        </form>
+
+        <!-- PANEL 3: LUPA USERNAME / PASSWORD -->
+        <form id="auth-panel-forgot" onsubmit="handleAuthForgot(event)" class="hidden space-y-3.5">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Masukkan Email Aktif Terdaftar *</label>
+            <input type="email" id="auth-forgot-email" required placeholder="email.terdaftar@gmail.com" class="w-full border border-slate-300 rounded-lg px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600" />
+          </div>
+          <p class="text-[11px] text-slate-500 leading-relaxed">
+            Untuk keamanan, pemulihan akun (lupa username/email atau reset password) wajib dikonfirmasi melalui email aktif yang terdaftar.
+          </p>
+          <button type="submit" id="btn-auth-forgot" class="w-full bg-amber-600 hover:bg-amber-700 text-white font-bold text-sm py-2.5 rounded-xl shadow transition">
+            ✉️ Kirim Link / Kode Pemulihan ke Email
+          </button>
+        </form>
+
+        <!-- PANEL 4: VERIFIKASI KODE OTP / KONFIRMASI EMAIL -->
+        <form id="auth-panel-otp" onsubmit="handleAuthVerifyOtp(event)" class="hidden space-y-3.5">
+          <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-3 text-xs text-emerald-950">
+            <div class="font-bold">📩 Cek Email Anda: <span id="auth-otp-email-label" class="underline"></span></div>
+            <p class="mt-1 leading-relaxed" id="auth-otp-desc">Masukkan kode 6 digit dari email, atau klik link konfirmasi di email lalu tekan tombol cek di bawah.</p>
+          </div>
+          <div id="auth-otp-newpass-wrap" class="hidden">
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Password Baru (min. 6 karakter) *</label>
+            <input type="password" id="auth-otp-newpass" minlength="6" placeholder="Masukkan password baru" class="w-full border border-slate-300 rounded-lg px-3.5 py-2.5 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Kode Konfirmasi Email (6 Digit)</label>
+            <input type="text" id="auth-otp-code" inputmode="numeric" maxlength="6" placeholder="Contoh: 123456" class="w-full border border-slate-300 rounded-lg px-3.5 py-2.5 text-center text-lg font-mono font-bold tracking-widest" />
+          </div>
+          <div class="flex gap-2">
+            <button type="submit" class="flex-1 bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-sm py-2.5 rounded-xl shadow">
+              ✅ Verifikasi & Lanjutkan
+            </button>
+            <button type="button" onclick="kirimUlangKonfirmasiEmail()" class="bg-slate-200 hover:bg-slate-300 text-slate-800 text-xs font-semibold px-3 py-2.5 rounded-xl">
+              Kirim Ulang
+            </button>
+          </div>
+          <button type="button" onclick="cekKonfirmasiEmailManual()" class="w-full bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 text-indigo-800 text-xs font-bold py-2 rounded-xl">
+            🔄 Saya Sudah Klik Link di Email — Cek Status
+          </button>
+          <button type="button" onclick="switchAuthTab('LOGIN')" class="w-full text-xs text-slate-500 hover:text-slate-700 underline">
+            ← Kembali ke Halaman Masuk
+          </button>
+        </form>
+
+        <!-- PANEL 5: RESET PASSWORD DARI LINK EMAIL (PASSWORD_RECOVERY) -->
+        <form id="auth-panel-resetpass" onsubmit="handleSaveNewPassword(event)" class="hidden space-y-3.5">
+          <div class="bg-amber-50 border border-amber-200 rounded-xl p-3 text-xs text-amber-950 font-semibold">
+            🔑 Email pemulihan terkonfirmasi! Silakan buat password baru Anda.
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Password Baru (min. 6 karakter) *</label>
+            <input type="password" id="auth-reset-newpass" minlength="6" required placeholder="Minimal 6 karakter" class="w-full border border-slate-300 rounded-lg px-3.5 py-2.5 text-sm" />
+          </div>
+          <button type="submit" class="w-full bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-sm py-2.5 rounded-xl shadow">
+            💾 Simpan Password Baru & Masuk
+          </button>
+        </form>
+
+        <!-- PENGATURAN KONEKSI SERVER SUPABASE (JIKA BELUM DIATUR) -->
+        <div class="border-t border-slate-200 pt-3">
+          <button type="button" onclick="toggleAuthServerBox()" class="w-full flex items-center justify-between text-xs font-semibold text-slate-600 hover:text-emerald-800">
+            <span id="auth-server-summary">⚙️ Koneksi Server Supabase</span>
+            <span class="underline">Atur / Ubah</span>
+          </button>
+          <div id="auth-server-box" class="hidden mt-3 space-y-2.5 bg-slate-50 border border-slate-200 rounded-xl p-3">
+            <input type="url" id="auth-cfg-url" placeholder="Supabase Project URL (https://xxx.supabase.co)" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-xs font-mono bg-white" />
+            <textarea id="auth-cfg-key" rows="2" placeholder="Supabase Anon Public Key" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-xs font-mono bg-white"></textarea>
+            <button type="button" onclick="simpanServerDariLogin()" class="w-full bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold py-2 rounded-lg">
+              💾 Simpan Koneksi Server
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- HEADER APLIKASI -->
   <header class="bg-emerald-800 text-white shadow-md sticky top-0 z-40 no-print">
     <div class="max-w-7xl mx-auto px-3 sm:px-4 py-3 sm:py-4 flex items-center justify-between gap-2">
@@ -127,6 +273,9 @@
         <button onclick="openModalSiswa()" class="bg-amber-500 hover:bg-amber-400 text-slate-900 font-bold text-xs px-4 py-2 rounded-lg shadow transition">
           + Pendaftar Baru
         </button>
+        <button onclick="logoutAuth()" id="btn-logout-desktop" class="hidden bg-slate-900 hover:bg-slate-800 border border-slate-700 text-white text-xs font-semibold px-3 py-2 rounded-lg transition" title="Keluar dari akun">
+          🚪 Keluar (<span id="auth-user-label"></span>)
+        </button>
       </div>
     </div>
 
@@ -158,6 +307,9 @@
         </button>
         <button onclick="resetSemuaDataLatihan(); toggleMobileMenu(false)" class="col-span-2 bg-rose-700 hover:bg-rose-600 text-white px-3 py-2.5 rounded-lg text-center">
           🗑️ Reset Seluruh Data
+        </button>
+        <button onclick="logoutAuth(); toggleMobileMenu(false)" id="btn-logout-mobile" class="hidden col-span-2 bg-slate-900 hover:bg-slate-800 text-white px-3 py-2.5 rounded-lg text-center">
+          🚪 Keluar Akun (<span id="auth-user-label-mobile"></span>)
         </button>
       </div>
     </div>
@@ -1041,7 +1193,10 @@
 
     function applyLogoToHeader() {
       const img = document.getElementById("header-logo");
-      img.src = getLogoSrc();
+      const authImg = document.getElementById("auth-logo");
+      const src = getLogoSrc();
+      if (img) img.src = src;
+      if (authImg) authImg.src = src;
     }
 
     function uploadLogo(event) {
@@ -1066,21 +1221,400 @@
       }
     }
 
-    async function initSupabaseSync() {
-      const cfg = getCloudConfig();
-      if (!cfg || !cfg.url || !cfg.key) {
-        setCloudStatus("Belum Diatur", "idle");
+    let authPendingMode = null; // "SIGNUP" | "LOGIN_2FA" | "RECOVERY"
+    let authPendingEmail = "";
+    let authListenerAttached = false;
+
+    function showAuthAlert(msg, type = "error") {
+      const box = document.getElementById("auth-alert");
+      if (!box) return;
+      box.classList.remove("hidden", "bg-rose-50", "border-rose-200", "text-rose-800", "bg-emerald-50", "border-emerald-200", "text-emerald-900", "border");
+      box.classList.add("border");
+      if (type === "ok") {
+        box.classList.add("bg-emerald-50", "border-emerald-200", "text-emerald-900");
+      } else {
+        box.classList.add("bg-rose-50", "border-rose-200", "text-rose-800");
+      }
+      box.innerText = msg;
+    }
+
+    function hideAuthAlert() {
+      const box = document.getElementById("auth-alert");
+      if (box) box.classList.add("hidden");
+    }
+
+    function switchAuthTab(tab) {
+      hideAuthAlert();
+      const panels = ["login", "register", "forgot", "otp", "resetpass"];
+      panels.forEach(p => {
+        const el = document.getElementById(`auth-panel-${p}`);
+        if (el) el.classList.add("hidden");
+      });
+      const tabs = {
+        LOGIN: document.getElementById("auth-tab-login"),
+        REGISTER: document.getElementById("auth-tab-register"),
+        FORGOT: document.getElementById("auth-tab-forgot")
+      };
+      Object.keys(tabs).forEach(k => {
+        if (!tabs[k]) return;
+        tabs[k].className = k === tab
+          ? "py-3 px-2 bg-white text-emerald-800 border-b-2 border-emerald-700"
+          : "py-3 px-2 text-slate-500 hover:text-slate-700";
+      });
+      if (tab === "LOGIN") document.getElementById("auth-panel-login").classList.remove("hidden");
+      if (tab === "REGISTER") document.getElementById("auth-panel-register").classList.remove("hidden");
+      if (tab === "FORGOT") document.getElementById("auth-panel-forgot").classList.remove("hidden");
+      if (tab === "OTP") document.getElementById("auth-panel-otp").classList.remove("hidden");
+      if (tab === "RESETPASS") document.getElementById("auth-panel-resetpass").classList.remove("hidden");
+    }
+
+    function toggleAuthServerBox(forceOpen) {
+      const box = document.getElementById("auth-server-box");
+      if (!box) return;
+      if (typeof forceOpen === "boolean") {
+        box.classList.toggle("hidden", !forceOpen);
+      } else {
+        box.classList.toggle("hidden");
+      }
+    }
+
+    async function simpanServerDariLogin() {
+      const url = document.getElementById("auth-cfg-url").value.trim();
+      const key = document.getElementById("auth-cfg-key").value.trim();
+      if (!url || !key) {
+        showAuthAlert("Masukkan Project URL dan Anon Public Key Supabase.");
         return;
       }
+      localStorage.setItem(CLOUD_CFG_KEY, JSON.stringify({ url, key }));
+      toggleAuthServerBox(false);
+      await initSupabaseSync();
+      showAuthAlert("Koneksi server Supabase tersimpan! Silakan Masuk atau Daftar.", "ok");
+    }
+
+    async function unlockAppWithUser(user) {
+      authPendingMode = null;
+      const gate = document.getElementById("auth-gate");
+      if (gate) gate.classList.add("hidden");
+
+      const display = (user.user_metadata && user.user_metadata.username) || user.email;
+      const lblDesk = document.getElementById("auth-user-label");
+      const lblMob = document.getElementById("auth-user-label-mobile");
+      const btnDesk = document.getElementById("btn-logout-desktop");
+      const btnMob = document.getElementById("btn-logout-mobile");
+      if (lblDesk) lblDesk.innerText = display;
+      if (lblMob) lblMob.innerText = display;
+      if (btnDesk) btnDesk.classList.remove("hidden");
+      if (btnMob) btnMob.classList.remove("hidden");
+
+      await syncOnStartup();
+      subscribeSupabaseRealtime();
+    }
+
+    function lockAppToLogin() {
+      const gate = document.getElementById("auth-gate");
+      if (gate) gate.classList.remove("hidden");
+      const btnDesk = document.getElementById("btn-logout-desktop");
+      const btnMob = document.getElementById("btn-logout-mobile");
+      if (btnDesk) btnDesk.classList.add("hidden");
+      if (btnMob) btnMob.classList.add("hidden");
+      switchAuthTab("LOGIN");
+    }
+
+    function openOtpPanel(mode, email, desc) {
+      authPendingMode = mode;
+      authPendingEmail = email;
+      document.getElementById("auth-otp-email-label").innerText = email;
+      document.getElementById("auth-otp-desc").innerText = desc;
+      document.getElementById("auth-otp-code").value = "";
+      const newPassWrap = document.getElementById("auth-otp-newpass-wrap");
+      const newPassInput = document.getElementById("auth-otp-newpass");
+      if (mode === "RECOVERY") {
+        newPassWrap.classList.remove("hidden");
+        newPassInput.required = true;
+      } else {
+        newPassWrap.classList.add("hidden");
+        newPassInput.required = false;
+        newPassInput.value = "";
+      }
+      switchAuthTab("OTP");
+    }
+
+    async function handleAuthLogin(e) {
+      e.preventDefault();
+      hideAuthAlert();
+      if (!supabaseClient) {
+        toggleAuthServerBox(true);
+        showAuthAlert("Hubungkan server Supabase terlebih dahulu di bagian bawah.");
+        return;
+      }
+      const email = document.getElementById("auth-login-email").value.trim();
+      const password = document.getElementById("auth-login-password").value;
+      const requireEmailConfirm = document.getElementById("auth-require-email-confirm").checked;
+      const btn = document.getElementById("btn-auth-login");
+      btn.disabled = true;
+      btn.innerText = "Memeriksa...";
+      try {
+        const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password });
+        if (error) {
+          if (/email not confirmed/i.test(error.message)) {
+            openOtpPanel("SIGNUP", email, "Email Anda belum dikonfirmasi. Masukkan kode 6 digit atau klik link konfirmasi di email Anda.");
+            showAuthAlert("Email belum dikonfirmasi. Silakan cek kotak masuk/spam Anda.");
+          } else {
+            showAuthAlert("Gagal masuk: " + error.message);
+          }
+          return;
+        }
+        if (!data.user || !data.user.email_confirmed_at) {
+          await supabaseClient.auth.signOut();
+          openOtpPanel("SIGNUP", email, "Email wajib dikonfirmasi terlebih dahulu sebelum masuk.");
+          showAuthAlert("Email Anda belum terkonfirmasi.");
+          return;
+        }
+        if (requireEmailConfirm) {
+          await supabaseClient.auth.signOut();
+          const { error: otpErr } = await supabaseClient.auth.signInWithOtp({
+            email,
+            options: {
+              shouldCreateUser: false,
+              emailRedirectTo: location.protocol.startsWith("http") ? location.origin : undefined
+            }
+          });
+          if (otpErr) {
+            showAuthAlert("Gagal mengirim konfirmasi email login: " + otpErr.message);
+            return;
+          }
+          openOtpPanel("LOGIN_2FA", email, "Password benar! Untuk keamanan, kami telah mengirim kode/link konfirmasi login ke email Anda.");
+          showAuthAlert("Konfirmasi login telah dikirim ke email Anda.", "ok");
+        } else {
+          await unlockAppWithUser(data.user);
+          showNotif("Selamat datang kembali!");
+        }
+      } finally {
+        btn.disabled = false;
+        btn.innerText = "🔐 Masuk Sekarang";
+      }
+    }
+
+    async function handleAuthRegister(e) {
+      e.preventDefault();
+      hideAuthAlert();
+      if (!supabaseClient) {
+        toggleAuthServerBox(true);
+        showAuthAlert("Hubungkan server Supabase terlebih dahulu di bagian bawah.");
+        return;
+      }
+      const username = document.getElementById("auth-reg-username").value.trim();
+      const email = document.getElementById("auth-reg-email").value.trim();
+      const password = document.getElementById("auth-reg-password").value;
+      const btn = document.getElementById("btn-auth-register");
+      btn.disabled = true;
+      btn.innerText = "Mendaftarkan...";
+      try {
+        const { data, error } = await supabaseClient.auth.signUp({
+          email,
+          password,
+          options: {
+            data: { username },
+            emailRedirectTo: location.protocol.startsWith("http") ? location.origin : undefined
+          }
+        });
+        if (error) {
+          showAuthAlert("Gagal mendaftar: " + error.message);
+          return;
+        }
+        if (data.session && data.user && data.user.email_confirmed_at) {
+          await unlockAppWithUser(data.user);
+          showNotif("Pendaftaran berhasil!");
+        } else {
+          openOtpPanel("SIGNUP", email, "Akun dibuat! Silakan masukkan kode konfirmasi 6 digit atau klik link verifikasi yang dikirim ke email Anda.");
+          showAuthAlert("Email konfirmasi dikirim. Wajib konfirmasi sebelum masuk.", "ok");
+        }
+      } finally {
+        btn.disabled = false;
+        btn.innerText = "📝 Daftar & Kirim Konfirmasi Email";
+      }
+    }
+
+    async function handleAuthForgot(e) {
+      e.preventDefault();
+      hideAuthAlert();
+      if (!supabaseClient) {
+        toggleAuthServerBox(true);
+        showAuthAlert("Hubungkan server Supabase terlebih dahulu di bagian bawah.");
+        return;
+      }
+      const email = document.getElementById("auth-forgot-email").value.trim();
+      const btn = document.getElementById("btn-auth-forgot");
+      btn.disabled = true;
+      btn.innerText = "Mengirim...";
+      try {
+        const { error } = await supabaseClient.auth.resetPasswordForEmail(email, {
+          redirectTo: location.protocol.startsWith("http") ? location.origin : undefined
+        });
+        if (error) {
+          showAuthAlert("Gagal mengirim email pemulihan: " + error.message);
+          return;
+        }
+        openOtpPanel("RECOVERY", email, "Email pemulihan dikirim! Masukkan kode 6 digit dari email beserta password baru Anda (atau klik link di email jika di browser).");
+        showAuthAlert("Link & kode pemulihan akun telah dikirim ke email Anda.", "ok");
+      } finally {
+        btn.disabled = false;
+        btn.innerText = "✉️ Kirim Link / Kode Pemulihan ke Email";
+      }
+    }
+
+    async function handleAuthVerifyOtp(e) {
+      e.preventDefault();
+      hideAuthAlert();
+      if (!supabaseClient || !authPendingEmail) return;
+      const token = document.getElementById("auth-otp-code").value.trim();
+      if (!token) {
+        showAuthAlert("Masukkan kode 6 digit dari email, atau klik tombol cek status jika Anda mengklik link.");
+        return;
+      }
+      const otpType = authPendingMode === "SIGNUP"
+        ? "signup"
+        : authPendingMode === "RECOVERY"
+          ? "recovery"
+          : "email";
+
+      const { data, error } = await supabaseClient.auth.verifyOtp({
+        email: authPendingEmail,
+        token,
+        type: otpType
+      });
+      if (error) {
+        showAuthAlert("Kode tidak valid atau kedaluwarsa: " + error.message);
+        return;
+      }
+      if (authPendingMode === "RECOVERY") {
+        const newPass = document.getElementById("auth-otp-newpass").value;
+        if (!newPass || newPass.length < 6) {
+          showAuthAlert("Masukkan password baru minimal 6 karakter.");
+          return;
+        }
+        const { error: updErr } = await supabaseClient.auth.updateUser({ password: newPass });
+        if (updErr) {
+          showAuthAlert("Gagal memperbarui password: " + updErr.message);
+          return;
+        }
+      }
+      if (data && data.user) {
+        await unlockAppWithUser(data.user);
+        showNotif("Email terkonfirmasi! Berhasil masuk.");
+      }
+    }
+
+    async function kirimUlangKonfirmasiEmail() {
+      if (!supabaseClient || !authPendingEmail) return;
+      hideAuthAlert();
+      if (authPendingMode === "SIGNUP") {
+        const { error } = await supabaseClient.auth.resend({ type: "signup", email: authPendingEmail });
+        if (error) showAuthAlert("Gagal kirim ulang: " + error.message);
+        else showAuthAlert("Email konfirmasi pendaftaran dikirim ulang.", "ok");
+      } else if (authPendingMode === "RECOVERY") {
+        const { error } = await supabaseClient.auth.resetPasswordForEmail(authPendingEmail, {
+          redirectTo: location.protocol.startsWith("http") ? location.origin : undefined
+        });
+        if (error) showAuthAlert("Gagal kirim ulang: " + error.message);
+        else showAuthAlert("Email pemulihan dikirim ulang.", "ok");
+      } else {
+        const { error } = await supabaseClient.auth.signInWithOtp({
+          email: authPendingEmail,
+          options: { shouldCreateUser: false }
+        });
+        if (error) showAuthAlert("Gagal kirim ulang: " + error.message);
+        else showAuthAlert("Email konfirmasi login dikirim ulang.", "ok");
+      }
+    }
+
+    async function cekKonfirmasiEmailManual() {
+      if (!supabaseClient) return;
+      const { data: { session } } = await supabaseClient.auth.getSession();
+      if (session && session.user && session.user.email_confirmed_at) {
+        await unlockAppWithUser(session.user);
+        showNotif("Konfirmasi email terdeteksi! Berhasil masuk.");
+      } else {
+        showAuthAlert("Belum terdeteksi login aktif di perangkat ini. Jika Anda klik link di browser lain/HP, silakan kembali ke tab Masuk dan login dengan email & password Anda.");
+      }
+    }
+
+    async function handleSaveNewPassword(e) {
+      e.preventDefault();
+      hideAuthAlert();
+      if (!supabaseClient) return;
+      const newPass = document.getElementById("auth-reset-newpass").value;
+      const { data, error } = await supabaseClient.auth.updateUser({ password: newPass });
+      if (error) {
+        showAuthAlert("Gagal menyimpan password baru: " + error.message);
+        return;
+      }
+      if (data && data.user) {
+        await unlockAppWithUser(data.user);
+        showNotif("Password baru berhasil disimpan!");
+      }
+    }
+
+    async function logoutAuth() {
+      if (supabaseClient) {
+        if (supabaseChannel) {
+          supabaseClient.removeChannel(supabaseChannel);
+          supabaseChannel = null;
+        }
+        await supabaseClient.auth.signOut();
+      }
+      lockAppToLogin();
+      showNotif("Anda telah keluar dari akun.");
+    }
+
+    async function initSupabaseSync() {
+      const cfg = getCloudConfig();
+      const summaryEl = document.getElementById("auth-server-summary");
+      if (cfg) {
+        const urlEl = document.getElementById("auth-cfg-url");
+        const keyEl = document.getElementById("auth-cfg-key");
+        if (urlEl) urlEl.value = cfg.url || "";
+        if (keyEl) keyEl.value = cfg.key || "";
+      }
+
+      if (!cfg || !cfg.url || !cfg.key) {
+        setCloudStatus("Belum Diatur", "idle");
+        if (summaryEl) summaryEl.innerText = "⚙️ Server Supabase Belum Diatur";
+        toggleAuthServerBox(true);
+        return;
+      }
+      if (summaryEl) summaryEl.innerText = "🟢 Server Supabase Terhubung";
+
       if (!window.supabase || typeof window.supabase.createClient !== "function") {
         setCloudStatus("SDK Offline", "err");
+        showAuthAlert("Koneksi internet diperlukan untuk verifikasi login email.");
         return;
       }
       try {
         supabaseClient = window.supabase.createClient(cfg.url.trim(), cfg.key.trim());
         setCloudStatus("Menghubungkan...", "idle");
-        await syncOnStartup();
-        subscribeSupabaseRealtime();
+
+        if (!authListenerAttached) {
+          authListenerAttached = true;
+          supabaseClient.auth.onAuthStateChange(async (event, session) => {
+            if (event === "PASSWORD_RECOVERY") {
+              lockAppToLogin();
+              switchAuthTab("RESETPASS");
+            } else if (event === "SIGNED_IN" && session && session.user && session.user.email_confirmed_at && !authPendingMode) {
+              await unlockAppWithUser(session.user);
+            }
+          });
+        }
+
+        const { data: { session } } = await supabaseClient.auth.getSession();
+        if (session && session.user && session.user.email_confirmed_at) {
+          await unlockAppWithUser(session.user);
+        } else {
+          if (session && session.user && !session.user.email_confirmed_at) {
+            await supabaseClient.auth.signOut();
+          }
+          lockAppToLogin();
+        }
       } catch (e) {
         const errMsg = (e && e.message) ? e.message : "Gagal Koneksi";
         setCloudStatus("Error: " + errMsg, "err");
