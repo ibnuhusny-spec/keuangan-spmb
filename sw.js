@@ -1,9 +1,11 @@
-const CACHE_NAME = "spmb-sdit-v1";
+const CACHE_NAME = "spmb-sdit-v2";
 const ASSETS = [
   "./",
   "./index.html",
   "./manifest.json",
-  "./logo.png"
+  "./logo.png",
+  "./ttd.png",
+  "./stempel.png"
 ];
 
 self.addEventListener("install", (event) => {
